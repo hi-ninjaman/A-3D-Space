@@ -7,42 +7,43 @@ using UnityEngine.SceneManagement;
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Data")]
-    public static float level = 0;
-    public static float points = 0;
+    public static float level = 0; // current player level
+    public static float points = 0; // amount of player points
     [Header("Camera Components")]
-    public float crouchCameraHeight = 0.5f; 
-    public float cameraTransitionSpeed = 8f;
-    public float lookSpeed = 2f;
-    public float lookXLimit = 45f;
-    public float defaultHeight = 2f;
-    public float crouchHeight = 1f;
-    public float proneHeight = 0.5f;
-    public float normalFOV = 90f;
-    public float zoomedFOV = 60f;
-    public float zoomSpeed = 50f;
+    public float crouchCameraHeight = 0.5f; // height of a person that crouches
+    public float cameraTransitionSpeed = 8f; // the speed it takes for the camera to transition
+    public float lookSpeed = 2f; // speed of the player look
+
+    public float lookXLimit = 45f; // max limit of how far the player can lookin the x direction
+    public float defaultHeight = 2f; // normal height of the player
+    public float crouchHeight = 1f; // crouching / sliding height
+    public float proneHeight = 0.5f; // proning height (not done yet)
+    public float normalFOV = 90f; // how the player ususally sees
+    public float zoomedFOV = 60f; // how zoomed in the playeris when they click right click
+    public float zoomSpeed = 50f; // how fast it takes for the normal FOV to go to the zoomed FOV and vice versa
     public Camera playerCamera;
 
     [Header("Speeds")]
-    public float proneSpeed = 1.5f;
-    public float crouchSpeed = 3f;
-    public float walkSpeed = 6f;
-    public float runSpeed = 12f;
+    public float proneSpeed = 1.5f; // how fast the player moves while proning (not done yet)
+    public float crouchSpeed = 3f; // how fast the player moves while crouching / sliding
+    public float walkSpeed = 6f; // how fast the player moves while walking
+    public float runSpeed = 12f; // how fast the player is while running
 
     [Header ("GravityContents")]
-    public float jumpPower = 7f;
-    public float extraJumps = 1;
-    public float gravity = 10f;
-    public float airSteering = 3f;
+    public float jumpPower = 7f; //  how high the player jumps
+    public float extraJumps = 1; // amount of extra jumps
+    public float gravity = 10f; // the gravity amount
+    public float airSteering = 3f; // how much the player can turn in the air
 
     [Header("Sliding")]
-    public float slideSpeed = 16f;
-    public float slideFriction = 8f;
-    public float minimumSlideSpeed = 2f;
-    public float slideSteering = 5f;
+    public float slideSpeed = 16f; // how fast the player slides
+    public float slideFriction = 8f; // how much friction the player experiences
+    public float minimumSlideSpeed = 2f; // the slowest sliding speed there is
+    public float slideSteering = 5f; // how much the player can steer their character while sliding
 
     [Header("Slope Movement")]
-    public float slopeAcceleration = 12f;
-    public float maxSlopeSpeed = 24f;
+    public float slopeAcceleration = 12f; // how fast the player's speed accelerates while on a slope
+    public float maxSlopeSpeed = 24f; // the cutoff of the slope speed
 
     private Vector3 slopeMomentum;
     private float defaultCameraHeight;
