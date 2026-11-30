@@ -6,6 +6,9 @@ using UnityEngine.SceneManagement;
 [RequireComponent(typeof(CharacterController))]
 public class PlayerMovement : MonoBehaviour
 {
+    [Header("Data")]
+    public static float level = 0;
+    public static float points = 0;
     [Header("Camera Components")]
     public float crouchCameraHeight = 0.5f; 
     public float cameraTransitionSpeed = 8f;
@@ -16,6 +19,7 @@ public class PlayerMovement : MonoBehaviour
     public float proneHeight = 0.5f;
     public float normalFOV = 90f;
     public float zoomedFOV = 60f;
+    public float zoomSpeed = 50f;
     public Camera playerCamera;
 
     [Header("Speeds")]
@@ -81,14 +85,18 @@ public class PlayerMovement : MonoBehaviour
         Vector3 inputDirection = (foward * vertical) + (right * horizontal);
         inputDirection = Vector3.ClampMagnitude(inputDirection, 1f);
 
+        float targetFOV;
+
         if (Input.GetMouseButton(1))
         {
-            playerCamera.fieldOfView = zoomedFOV;
+            targetFOV = zoomedFOV;
         }
         else
         {
-            playerCamera.fieldOfView = normalFOV;
+            targetFOV = normalFOV;
         }
+
+        playerCamera.fieldOfView = Mathf.MoveTowards(playerCamera.fieldOfView, targetFOV, zoomSpeed * Time.deltaTime);
 
         // if the key C is pressed, the player is running, the player is NOT sliding, and the player can move, run this code
         if (Input.GetKeyDown(KeyCode.C) && isRunning && !isSliding && canMove)
