@@ -42,7 +42,7 @@ public class CORRUPTION : MonoBehaviour
             ActivateCorruption();
         }
 
-        if (sensed.Length > 0 && isActivated)
+        if (left.Length > 0 && isActivated)
         {
             SceneManager.LoadScene("HOME");
         }
