@@ -1,5 +1,6 @@
 using UnityEngine;
-
+using UnityEngine.UI;
+using TMPro;
 public class LevelGenerator : MonoBehaviour
 {
     [SerializeField] private GameObject[] roomPrefabs; // list of room prefabs
@@ -11,12 +12,28 @@ public class LevelGenerator : MonoBehaviour
     public float rooms; // desired room count
     public GameObject EXITROOM; // the final room
     public bool active = false; // if we start generating rooms or not
+    public bool testing;
     private Transform recentPoint; // tracking variable that says where the most recent exit point is
+
+    public static float timer = 0f;
+    public int timePerLevel;
+    public bool timerEnabled = false;
+    public bool isActivated;
+    public TMP_Text timerText;
+    public GameObject TIMER;
 
     void Start()
     {
+        if (!testing)
+        {
+            rooms = Teleporter.level;
+            Debug.Log(Teleporter.level);
+        }
         Debug.Log("Starting generation..."); // debug statement
         GenerateFirstRoom(); // generate the first room in the sequence
+        timerEnabled = true;
+        timer += 15;
+        timer += Teleporter.level * timePerLevel;
     }
 
     void Update()
@@ -30,7 +47,23 @@ public class LevelGenerator : MonoBehaviour
         if (count >= rooms && active)
         {
             GenerateLastRoom(); // generate the final room
-            active = false;
+            active = false; // disable room generation (it is the last room soooo)
+        }
+
+        if (timerEnabled)
+        {
+            
+            TIMER.SetActive(true); // show the timer
+            timer -= Time.deltaTime; // subtract a lil every heartbeat/frame
+            timer = Mathf.Max(timer, 0f); // sets the max/min of the timer to zero (i believe)
+
+            int minutes = Mathf.FloorToInt(timer / 60); // calculates the minutes
+            int seconds = Mathf.CeilToInt(timer % 60); // calculatesthe seconds
+            timerText.text = "[" + minutes.ToString("00") + ":" + seconds.ToString("00") + "]";
+            if (timer <= 0)
+            {
+                Application.Quit();
+            }
         }
     }
 
