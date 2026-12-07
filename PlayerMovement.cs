@@ -44,26 +44,27 @@ public class PlayerMovement : MonoBehaviour
     [Header("Slope Movement")]
     public float slopeAcceleration = 12f; // how fast the player's speed accelerates while on a slope
     public float maxSlopeSpeed = 24f; // the cutoff of the slope speed
+    public Vector3 slopeMomentum; // slope momentum
 
-    private Vector3 slopeMomentum;
-    private float defaultCameraHeight;
-    private bool isSliding = false;
-    private float currentSlideSpeed;
-    private Vector3 airMomentum;
-    private Vector3 slideDirection;
-    private Vector3 moveDirection = Vector3.zero;
-    private float rotationX = 0;
-    private CharacterController characterController;
 
-    private bool canMove = true;
-    private bool wasGrounded;
+    private float defaultCameraHeight; // the height that the camera is at usually
+    private bool isSliding = false; // to determine if the player is sliding
+    private float currentSlideSpeed; // how fast the player is currently sliding
+    private Vector3 airMomentum; // how fast the player is moving in the air
+    private Vector3 slideDirection; // direction of the player's slide
+    private Vector3 moveDirection = Vector3.zero; // which direction the player is moving in
+    private float rotationX = 0; // how rotated the player is
+    private CharacterController characterController; // character controller, dont know what much else to say :/
+
+    private bool canMove = true; // can the player move?
+    private bool wasGrounded; // were they grounded recently? 
 
     void Start()
     {
         defaultCameraHeight = playerCamera.transform.localPosition.y;
-        characterController = GetComponent<CharacterController>();
+        characterController = GetComponent<CharacterController>(); // connect the character controller
         Cursor.lockState = CursorLockMode.Locked; // locks the cursor
-        Cursor.visible = false; // makes the cursor invisible
+        Cursor.visible = true; // makes the cursor invisible
     }
 
 
@@ -71,46 +72,48 @@ public class PlayerMovement : MonoBehaviour
     {
         // defining all of the things that we will need to know
 
-        Vector3 foward = transform.TransformDirection(Vector3.forward);
-        Vector3 right = transform.TransformDirection(Vector3.right);
+        Vector3 foward = transform.TransformDirection(Vector3.forward); // defining the foward direction easier
+        Vector3 right = transform.TransformDirection(Vector3.right); // defining the right direction easier
 
-        bool isRunning = Input.GetKey(KeyCode.LeftShift);
-        bool isCrouching = Input.GetKey(KeyCode.C);
+        bool isRunning = Input.GetKey(KeyCode.LeftShift); // If holding down shift, make true, else, false
+        bool isCrouching = Input.GetKey(KeyCode.C); // if holding down C, make true. Else, false.
 
-        float horizontal = Input.GetAxis("Horizontal");
-        float vertical = Input.GetAxis("Vertical");
+        float horizontal = Input.GetAxis("Horizontal"); // getting the horizontal axis easier 
+        float vertical = Input.GetAxis("Vertical"); // getting the vertical axis easier
         
-        float currentSpeed = isCrouching ? crouchSpeed : isRunning ? runSpeed : walkSpeed;
-        float movementDirectionY = moveDirection.y;
+        float currentSpeed = isCrouching ? crouchSpeed : isRunning ? runSpeed : walkSpeed; //
+        float movementDirectionY = moveDirection.y; // the direction of movement (y only)
 
-        Vector3 inputDirection = (foward * vertical) + (right * horizontal);
-        inputDirection = Vector3.ClampMagnitude(inputDirection, 1f);
+        Vector3 inputDirection = (foward * vertical) + (right * horizontal); // thing that determines foward direction
+        inputDirection = Vector3.ClampMagnitude(inputDirection, 1f); // fetches the input direction
 
         float targetFOV;
 
         if (Input.GetMouseButton(1))
         {
-            targetFOV = zoomedFOV;
+            targetFOV = zoomedFOV; // if right click is pressed, set the target FOV to the zoomed FOV.
         }
         else
         {
-            targetFOV = normalFOV;
+            targetFOV = normalFOV; // when it's not clicked, set the target FOV to normal FOV
         }
 
-        playerCamera.fieldOfView = Mathf.MoveTowards(playerCamera.fieldOfView, targetFOV, zoomSpeed * Time.deltaTime);
+        playerCamera.fieldOfView = Mathf.MoveTowards(playerCamera.fieldOfView, targetFOV, zoomSpeed * Time.deltaTime); // smoothly zooms in and out
 
         // if the key C is pressed, the player is running, the player is NOT sliding, and the player can move, run this code
-        if (Input.GetKeyDown(KeyCode.C) && isRunning && !isSliding && canMove)
+        if (Input.GetKeyDown(KeyCode.C) && isRunning && !isSliding && canMove)// if holding c and running and not sliding and able to move,
         {
-            isSliding = true;
-            currentSlideSpeed = slideSpeed;
-            slideDirection = inputDirection.magnitude > 0.1f ? inputDirection.normalized : foward;
+            isSliding = true; // makes the player start sliding
+            currentSlideSpeed = slideSpeed; // set the current slide speed to slide speed (aka like turns it on)
+            slideDirection = inputDirection.magnitude > 0.1f ? inputDirection.normalized : foward; // detects the sliding direction
+
+            // recognize that after this is called, it cant happen again due to "!isSliding".
         }
 
         // if sliding and not crouching
         if (isSliding && !isCrouching)
         {
-            isSliding = false;
+            isSliding = false; // stop the player from sliding
         }
         Vector3 horizontalMovement = Vector3.zero;
 
@@ -123,7 +126,7 @@ public class PlayerMovement : MonoBehaviour
             Vector3 targetDirection = transform.forward;
 
             slideDirection = Vector3.Slerp(slideDirection, targetDirection, slideSteering * Time.deltaTime).normalized;
-            horizontalMovement = slideDirection * currentSlideSpeed;
+            horizontalMovement = slideDirection * currentSlideSpeed; // multiply the sliding direction with the sliding speed for the horizontal movement
 
             // if your slide speed is less than the minimum set speed, set it equal to the minimum slide speed 
             if (currentSlideSpeed <= minimumSlideSpeed)
@@ -140,11 +143,11 @@ public class PlayerMovement : MonoBehaviour
         {
             RaycastHit hit;
 
-            if (Physics.Raycast(transform.position, Vector3.down, out hit, characterController.height / 2 + 0.5f))
+            if (Physics.Raycast(transform.position, Vector3.down, out hit, defaultHeight / 2f + 0.8f))
             {
                 Vector3 slopeDirection = Vector3.ProjectOnPlane(Vector3.down, hit.normal).normalized;
 
-                if (slopeDirection.y < -0.01f)
+                if (hit.normal.y < .99f)
                 {
                     slopeMomentum += slopeDirection * slopeAcceleration * Time.deltaTime;
                 }
@@ -157,20 +160,18 @@ public class PlayerMovement : MonoBehaviour
             {
                 slopeMomentum = Vector3.MoveTowards(slopeMomentum, Vector3.zero, slopeAcceleration * Time.deltaTime);
             }
+
+            horizontalMovement += new Vector3(slopeMomentum.x, 0, slopeMomentum.z);
+            horizontalMovement = Vector3.ClampMagnitude(horizontalMovement, maxSlopeSpeed);
         }
         else
         {
             slopeMomentum = Vector3.MoveTowards(slopeMomentum, Vector3.zero, slopeAcceleration * Time.deltaTime);
         }
-
-        horizontalMovement += new Vector3(slopeMomentum.x, 0, slopeMomentum.z);
-
-        horizontalMovement = Vector3.ClampMagnitude(horizontalMovement, maxSlopeSpeed);
-
         // if the player is on the floor, and the jump button is pressed, run this function
         if (Input.GetButtonDown("Jump") && canMove && characterController.isGrounded)
         {
-            moveDirection.y = jumpPower;
+            moveDirection.y = jumpPower; // make the palyer jump
 
         }
         else
@@ -192,7 +193,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (isSliding || (isCrouching && canMove))
         {
-            characterController.height = crouchHeight;
+            characterController.height = crouchHeight; // set the 
         }
         else
         {
@@ -200,14 +201,14 @@ public class PlayerMovement : MonoBehaviour
         }
 
         float targetCameraHeight = (isSliding || isCrouching) ? crouchCameraHeight : defaultCameraHeight;
-        Vector3 cameraPosition = playerCamera.transform.localPosition;
+        Vector3 cameraPosition = playerCamera.transform.localPosition; //  sets the camera position to the player camera
 
         cameraPosition.y = targetCameraHeight;
 
         playerCamera.transform.localPosition = cameraPosition;
         
         
-        if (characterController.isGrounded)
+        if (characterController.isGrounded || Physics.Raycast(transform.position, Vector3.down, characterController.height / 2f + .8f))
         {
             moveDirection.x = horizontalMovement.x;
             moveDirection.z = horizontalMovement.z;
@@ -228,7 +229,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (characterController.isGrounded && !wasGrounded)
         {
-            extraJumps = 1;
+            extraJumps = 1; // set extra jumps to 1
         }
 
         wasGrounded = characterController.isGrounded;
@@ -242,7 +243,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.R))
         {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); // reload the whole scene (gets active one and sets it to the current one the player is in)
         }
     }
 }
