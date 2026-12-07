@@ -8,9 +8,10 @@ public class Teleporter : MonoBehaviour
     public GameObject PORTAL;
 
     public static float level = 0;
-    public TMP_Text levelText;
 
     public bool levelAdder;
+
+    public bool pointAdder;
 
     public float portalRadius;
 
@@ -27,7 +28,12 @@ public class Teleporter : MonoBehaviour
             if (levelAdder)
             {
                 level += 1;
-                levelText.text = level.ToString();
+
+            }
+
+            if (pointAdder)
+            {
+                PlayerMovement.points += LevelGenerator.timer;
             }
             
             SceneManager.LoadScene(Scene);
