@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using TMPro;
 public class LevelGenerator : MonoBehaviour
 {
@@ -15,8 +16,9 @@ public class LevelGenerator : MonoBehaviour
     public bool testing;
     private Transform recentPoint; // tracking variable that says where the most recent exit point is
 
-    public static float timer = 0f;
-    public int timePerLevel;
+    public float timer = 0f;
+    public float timePerLevel;
+    public float initialTime;
     public bool timerEnabled = false;
     public bool isActivated;
     public TMP_Text timerText;
@@ -29,11 +31,11 @@ public class LevelGenerator : MonoBehaviour
             rooms = Teleporter.level;
             Debug.Log(Teleporter.level);
         }
-        Debug.Log("Starting generation..."); // debug statement
         GenerateFirstRoom(); // generate the first room in the sequence
         timerEnabled = true;
-        timer += 15;
-        timer += Teleporter.level * timePerLevel;
+        timer += initialTime;
+        timer += (timePerLevel + (PauseMenu.moreTime * 3)) * rooms;
+
     }
 
     void Update()
@@ -62,7 +64,7 @@ public class LevelGenerator : MonoBehaviour
             timerText.text = "[" + minutes.ToString("00") + ":" + seconds.ToString("00") + "]";
             if (timer <= 0)
             {
-                Application.Quit();
+                SceneManager.LoadScene("Level");
             }
         }
     }
