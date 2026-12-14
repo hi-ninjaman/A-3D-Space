@@ -20,6 +20,8 @@ SPACE is used to jump.
 
 C is used to crouch.
 
+M for the upgrades screen.
+
 SHIFT + C is used to slide.
 
 SPACE + C is used to dive.
