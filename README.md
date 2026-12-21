@@ -22,6 +22,8 @@ SPACE is used to jump.
 
 C is used to crouch.
 
+Q is to slow down time.
+
 M for the upgrades screen.
 
 SHIFT + C is used to slide.
