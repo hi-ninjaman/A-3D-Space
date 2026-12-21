@@ -21,13 +21,23 @@ public class Chaser : MonoBehaviour
 
         if (sensed.Length > 0 && !isActivated) // if within the sensing range, activate the chase
         {
-            isActivated = true;
+            isActivated = true; 
         }
 
         if (attacked.Length > 0) // if within kill range, reset the level
         {
-            Debug.Log("kill");
-            SceneManager.LoadScene("Level");
+            PlayerMovement.points -= 25;
+            if (PlayerMovement.points <= 0) // if the player has no points, 
+            {
+                Debug.Log("kill");
+                Application.Quit(); // quit the application (so mean lol)
+            }
+            else
+            {
+                Debug.Log("reset");
+                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); // reload the whole scene (gets active one and sets it to the current one the player is in)
+            }
+            
         }
 
         if (isActivated)
